@@ -53,7 +53,7 @@ export function ExplorerTransactions() {
   }, [accessToken]);
 
   const getExplorerTxUrl = (txid: string) => {
-    return `https://testnet.cipherscan.app/tx/${txid}`;
+    return `https://testnet.zecblock.com/tx/${txid}`;
   };
 
   return (
