@@ -145,7 +145,7 @@ export async function getBestBlockHash(userId: string) {
   return runZingo(userId, ["getbestblockhash"]);
 }
 
-// Cipherscan Explorer API interfaces
+// ZecBlock (formerly CipherScan) explorer API interfaces
 export interface CipherscanTransaction {
   txid: string;
   blockHeight: number;
@@ -184,29 +184,36 @@ export interface CipherscanAddressInfo {
   pagination: CipherscanPagination;
 }
 
-// Get address information from Cipherscan explorer API
+// Get address information from the ZecBlock (formerly CipherScan) explorer API
 export async function getExplorerAddress(
   address: string,
   page: number = 1,
   limit: number = 25
 ): Promise<CipherscanAddressInfo> {
-  const url = `https://api.testnet.cipherscan.app/api/address/${address}?page=${page}&limit=${limit}`;
+  const url = `https://api.testnet.zecblock.com/v1/addresses/${address}?page=${page}&limit=${limit}`;
   
   const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Cipherscan API error: ${response.status} ${response.statusText}`);
+    throw new Error(`ZecBlock API error: ${response.status} ${response.statusText}`);
   }
   
-  return response.json();
+  // v1 wraps the payload in `data` and sends address totals as zatoshi strings
+  const { data } = await response.json();
+  return {
+    ...data,
+    balance: Number(data.balanceZat),
+    totalReceived: Number(data.totalReceivedZat),
+    totalSent: Number(data.totalSentZat),
+  };
 }
 
-// Get balance from Cipherscan explorer API
+// Get balance from the ZecBlock (formerly CipherScan) explorer API
 export async function getExplorerBalance(address: string): Promise<number> {
   const data = await getExplorerAddress(address, 1, 1);
   return data.balance;
 }
 
-// Get transactions from Cipherscan explorer API
+// Get transactions from the ZecBlock (formerly CipherScan) explorer API
 export async function getExplorerTransactions(
   address: string,
   page: number = 1,
@@ -216,7 +223,7 @@ export async function getExplorerTransactions(
   return data.transactions;
 }
 
-// Get transaction count from Cipherscan explorer API
+// Get transaction count from the ZecBlock (formerly CipherScan) explorer API
 export async function getExplorerTxCount(address: string): Promise<number> {
   const data = await getExplorerAddress(address, 1, 1);
   return data.txCount;
